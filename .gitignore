@@ -1,0 +1,8 @@
+skills_workspace/
+studio_runtime/
+.env
+.venv*/
+node_modules/
+episodes/
+*.mp4
+*.log
