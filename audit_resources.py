@@ -24,12 +24,28 @@ for archive in sorted(ROOT.glob('*.zip')):
 
 names = ['Roblox Shorts Skill Suite Ver 1.0.zip', 'Roblox.Shorts.Skill.Suite.Ver.1.0.zip']
 a, b = (archives[n]['files'] for n in names)
+required_scripts = {
+    'roblox-style-video': ('avatar_spec.mjs', 'shot_compiler.mjs', 'drift_check.mjs'),
+    'roblox-reels-skill': ('short_qa.py', 'captions.py', 'tts.py', 'words.py'),
+}
+paths = {path for archive in archives.values() for path in archive['files']}
+paths.update(path.relative_to(ROOT).as_posix() for path in ROOT.rglob('*')
+             if path.is_file() and path.suffix in {'.py', '.mjs'})
+missing = {}
+for component, scripts in required_scripts.items():
+    absent = [script for script in scripts
+              if not any(path.endswith('/scripts/' + script) or path == 'scripts/' + script
+                         for path in paths)]
+    if absent:
+        missing[component] = absent
+
 report = {
     'archives': {k: {'sha256': v['sha256'], 'file_count': v['file_count']} for k, v in archives.items()},
     'skill_suite_same_content': a == b,
     'skill_suite_differing_paths': sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k)),
     'primary_engine': 'Roblox-Shorts-Engine-main.zip',
-    'missing_master_prompt_components': ['roblox-style-video', 'roblox-reels-skill'],
+    'missing_master_prompt_components': list(missing),
+    'missing_scripts_by_component': missing,
     'publishing_enabled': False,
 }
 print(json.dumps(report, indent=2))
